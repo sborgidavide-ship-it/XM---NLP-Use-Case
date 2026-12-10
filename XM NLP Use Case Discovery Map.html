@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="glean-artifact-type" content="visual_content">
+<title>XM NLP Use Case Discovery Map</title>
+<style>
+:root{
+  --artifact-background:#ffffff;--artifact-background-light:#f1f3f6;--artifact-background-mid:#e9ecf1;
+  --artifact-border-light:#e3e6ec;--artifact-border-dark:#cdd2db;--artifact-primary-brand:#3559e6;
+  --artifact-primary-hover:#2442b8;--artifact-selected:#eaeefc;--artifact-text-primary:#11141a;
+  --artifact-text-secondary:#5c6470;--artifact-text-highlight:#e8eefc;--artifact-positive-background:#e8f6ee;
+  --artifact-positive:#159a6a;--artifact-negative:#dc4c4c;--artifact-warn:#b7791f;--artifact-warn-bg:#fbf3e4;
+  --artifact-mdb:#00684a;--artifact-mdb-bg:#e3f4ec;--artifact-on-brand:#ffffff;
+}
+html[data-theme='dark']{
+  --artifact-background:#0a0b0e;--artifact-background-light:#121419;--artifact-background-mid:#181b22;
+  --artifact-border-light:#23262e;--artifact-border-dark:#343844;--artifact-primary-brand:#6a92ff;
+  --artifact-primary-hover:#88a8ff;--artifact-selected:#1a2030;--artifact-text-primary:#eef0f4;
+  --artifact-text-secondary:#9aa0ad;--artifact-text-highlight:#14213d;--artifact-positive-background:#0e2a1d;
+  --artifact-positive:#46d39a;--artifact-negative:#ff6b6b;--artifact-warn:#f0b65a;--artifact-warn-bg:#2a2112;
+  --artifact-mdb:#3fd69a;--artifact-mdb-bg:#0f2a20;--artifact-on-brand:#0a0b0e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--artifact-background);color:var(--artifact-text-primary);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;letter-spacing:-.005em}
+.mono,.eyebrow,.qid,.fstep,.chip,.k-src,.pin,.nav a{font-family:"SF Mono","IBM Plex Mono","Cascadia Code",Consolas,monospace}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--artifact-text-secondary);margin:0 0 10px}
+main{max-width:1100px;margin:0 auto;padding:28px 24px 64px}
+h1{font-size:clamp(2rem,5vw,3.25rem);font-weight:300;line-height:1.05;letter-spacing:-.025em;margin:0 0 14px}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:400;letter-spacing:-.02em;line-height:1.1;margin:0 0 6px}
+h3{font-size:1.15rem;font-weight:500;margin:0}
+h4{font-size:15px;font-weight:600;margin:0}
+p{margin:0}
+.lede{color:var(--artifact-text-secondary);max-width:720px;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:13px;color:var(--artifact-text-secondary)}
+.meta b{color:var(--artifact-text-primary);font-weight:500}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:var(--artifact-background);border-bottom:1px solid var(--artifact-border-light)}
+.nav-in{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+.nav a{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--artifact-text-secondary);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.nav a.on{color:var(--artifact-text-primary);border-color:var(--artifact-primary-brand)}
+.nav .sp{flex:1}
+.prog{font-size:13px;color:var(--artifact-text-secondary);display:flex;align-items:center;gap:8px}
+.bar{width:90px;height:4px;background:var(--artifact-background-mid);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--artifact-positive);transition:width .3s}
+.btn{font:inherit;font-size:13px;border:1px solid var(--artifact-border-dark);background:var(--artifact-background);color:var(--artifact-text-primary);padding:6px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--artifact-primary-brand);color:var(--artifact-primary-brand)}
+.btn.primary{background:var(--artifact-primary-brand);border-color:var(--artifact-primary-brand);color:var(--artifact-on-brand)}
+.btn.primary:hover{background:var(--artifact-primary-hover);color:var(--artifact-on-brand)}
+#copyOut{display:none;max-width:1100px;margin:0 auto;padding:0 24px 12px}
+#copyOut textarea{width:100%;height:160px;font:12px/1.5 "SF Mono",Consolas,monospace;background:var(--artifact-background-light);color:var(--artifact-text-primary);border:1px solid var(--artifact-border-light);border-radius:6px;padding:10px}
+#sources{display:none;max-width:1100px;margin:0 auto;padding:4px 24px 18px}
+#sources ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+#sources li{display:flex;flex-direction:column;font-size:13px}
+#sources a{color:var(--artifact-primary-brand);text-decoration:none;font-weight:500}
+#sources span{color:var(--artifact-text-secondary)}
+
+section{margin-top:56px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--artifact-border-light)}
+.sec-head p{color:var(--artifact-text-secondary);max-width:640px}
+
+/* known */
+.known{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+.known ul{list-style:none;margin:0;padding:0}
+.klist li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;padding:10px 0;border-bottom:1px solid var(--artifact-border-light);align-items:baseline}
+.k-title{font-weight:600;font-size:14px}
+.k-text{color:var(--artifact-text-primary);font-size:14px}
+.k-src{font-size:11px;color:var(--artifact-text-secondary);letter-spacing:.04em;white-space:nowrap}
+.gaps{background:var(--artifact-warn-bg);color:var(--artifact-text-primary);border-radius:8px;padding:16px 18px}
+.gaps h4{color:var(--artifact-warn);font-family:"SF Mono",Consolas,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px}
+.gaps li{padding:5px 0 5px 18px;position:relative;font-size:14px}
+.gaps li::before{content:"?";position:absolute;left:0;color:var(--artifact-warn);font-weight:700}
+
+/* flow */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1.15fr) 22px minmax(0,1fr) 22px minmax(0,1fr);align-items:stretch}
+.fnode{border:1px solid var(--artifact-border-light);border-radius:8px;padding:14px 13px;display:flex;flex-direction:column;gap:6px;background:var(--artifact-background);color:var(--artifact-text-primary)}
+.fnode p{font-size:12.5px;color:var(--artifact-text-secondary);flex:1}
+.fnode.focus{border-color:var(--artifact-primary-brand);background:var(--artifact-text-highlight)}
+.fstep{font-size:11px;color:var(--artifact-text-secondary)}
+.farrow{position:relative}
+.farrow::before{content:"";position:absolute;top:50%;left:3px;right:6px;height:1.5px;background:var(--artifact-border-dark)}
+.farrow::after{content:"";position:absolute;top:calc(50% - 4px);right:3px;border:4.5px solid transparent;border-left:6px solid var(--artifact-border-dark);border-right:0}
+.pins{display:flex;flex-wrap:wrap;gap:4px}
+.pin{font-size:11px;text-decoration:none;color:var(--artifact-primary-brand);border:1px solid var(--artifact-border-dark);border-radius:4px;padding:1px 6px;background:var(--artifact-background)}
+.pin:hover{border-color:var(--artifact-primary-brand)}
+.pin.done{color:var(--artifact-positive);border-color:var(--artifact-positive)}
+.flow-note{margin-top:12px;font-size:13px;color:var(--artifact-text-secondary)}
+.flow-target{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.tag-mdb{background:var(--artifact-mdb-bg);color:var(--artifact-mdb);border-radius:4px;padding:3px 8px;font-family:"SF Mono",Consolas,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+
+/* questions */
+.q{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding:12px 14px;border:1px solid var(--artifact-border-light);border-radius:8px;background:var(--artifact-background);color:var(--artifact-text-primary);scroll-margin-top:70px;transition:border-color .2s}
+.q:target{border-color:var(--artifact-primary-brand)}
+.q.done{border-color:var(--artifact-positive);background:var(--artifact-positive-background)}
+.tick{width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.5px solid var(--artifact-border-dark);background:var(--artifact-background);cursor:pointer;padding:0;position:relative}
+.q.done .tick{background:var(--artifact-positive);border-color:var(--artifact-positive)}
+.q.done .tick::after{content:"";position:absolute;left:6px;top:2.5px;width:5px;height:9px;border:solid var(--artifact-background);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.qhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.qid{font-size:11px;color:var(--artifact-primary-brand);font-weight:600;min-width:24px}
+.qtext{font-weight:500;flex:1;min-width:200px}
+.hint{font-size:13px;color:var(--artifact-text-secondary);margin-top:4px}
+.chip{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--artifact-border-light);color:var(--artifact-text-secondary);background:var(--artifact-background)}
+.chip-core{color:var(--artifact-primary-brand);border-color:var(--artifact-primary-brand)}
+.chip-gate{color:var(--artifact-warn);border-color:var(--artifact-warn);background:var(--artifact-warn-bg)}
+.ans{width:100%;margin-top:8px;font:inherit;font-size:13px;color:var(--artifact-text-primary);background:transparent;border:0;border-bottom:1px dashed var(--artifact-border-dark);padding:4px 0;resize:none;overflow:hidden;outline:none}
+.ans:focus{border-bottom-color:var(--artifact-primary-brand)}
+.ans::placeholder{color:var(--artifact-text-secondary);opacity:.7}
+.stack{display:grid;gap:10px}
+
+/* tree */
+.tree{max-width:860px;margin:0 auto}
+.vline{width:1.5px;height:22px;background:var(--artifact-border-dark);margin:0 auto}
+.forkq{border:1.5px solid var(--artifact-primary-brand)}
+.fork{position:relative;height:28px}
+.fork::before{content:"";position:absolute;left:25%;right:25%;top:0;height:1.5px;background:var(--artifact-border-dark)}
+.fork i{position:absolute;top:0;width:1.5px;height:28px;background:var(--artifact-border-dark)}
+.fork i:first-child{left:25%}.fork i:last-child{right:25%}
+.fork.top::before{top:auto;bottom:0}
+.branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.branch{display:flex;flex-direction:column;gap:10px}
+.bhead{border-radius:8px;padding:12px 14px;text-align:left}
+.bhead .eyebrow{margin:0 0 4px}
+.bhead h3{font-size:1.05rem}
+.b-prod{background:var(--artifact-text-highlight);color:var(--artifact-text-primary)}
+.b-launch{background:var(--artifact-mdb-bg);color:var(--artifact-text-primary)}
+.motion{margin-top:auto;border:1px dashed var(--artifact-border-dark);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--artifact-text-secondary)}
+.motion b{color:var(--artifact-text-primary)}
+.converge{text-align:center;border-radius:8px;padding:12px;border:1px solid var(--artifact-border-dark);font-size:14px}
+.converge b{color:var(--artifact-primary-brand)}
+
+/* sizing */
+.lanes{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.lane{border:1px solid var(--artifact-border-light);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.lane-head{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.lane-head p{font-size:13px;color:var(--artifact-text-secondary)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.mode{border-radius:6px;padding:8px 10px;font-size:12.5px;color:var(--artifact-text-primary)}
+.mode b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-family:"SF Mono",Consolas,monospace}
+.mode.r{background:var(--artifact-text-highlight)}.mode.s{background:var(--artifact-mdb-bg)}
+.sub{font-family:"SF Mono",Consolas,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--artifact-text-secondary);margin:8px 0 0}
+.gate-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.go{border-radius:6px;padding:10px;font-size:12.5px;color:var(--artifact-text-primary)}
+.go b{display:block;margin-bottom:2px}
+.go.yes{background:var(--artifact-warn-bg)}.go.no{background:var(--artifact-mdb-bg)}
+
+/* context */
+.ctx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 22px}
+.ctx{display:flex;flex-direction:column;gap:10px}
+.ctx-head{padding-bottom:4px}
+.why{font-size:13px;color:var(--artifact-text-secondary)}
+
+/* exit */
+.exit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--artifact-border-light)}
+.exit div{padding:14px 16px 14px 0;border-bottom:1px solid var(--artifact-border-light)}
+.exit .n{font-family:"SF Mono",Consolas,monospace;font-size:11px;color:var(--artifact-primary-brand)}
+.exit p{font-size:14px}
+
+@media screen and (max-width:860px){
+  .known,.lanes,.ctx-grid,.branches{grid-template-columns:minmax(0,1fr)}
+  .fork{display:none}
+  .flow{grid-template-columns:minmax(0,1fr)}
+  .farrow{height:18px}.farrow::before{top:2px;bottom:2px;left:50%;right:auto;width:1.5px;height:auto}
+  .farrow::after{display:none}
+  .klist li{grid-template-columns:minmax(0,1fr)}
+  .exit{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  @page{size:auto !important}
+  body{margin:0;padding:.4in .6in;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main{max-width:100%!important;width:100%!important;padding:0}
+  .nav{position:static!important}
+  .nav .btn,#copyOut{display:none!important}
+  .q,.fnode,.lane,.ctx{break-inside:avoid}
+  section{margin-top:28px}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button.btn{display:none!important}
+  @page { size: auto !important; }
+}
+</style>
+<meta name="glean-provenance" content="{&quot;generation_id&quot;:&quot;5aaf1ecad3244db8848a318ec0660675.1&quot;,&quot;generated_at&quot;:&quot;2026-12-10T10:22:30Z&quot;,&quot;model&quot;:&quot;Glean Assistant 574.94&quot;}"></head>
+<body>
+<nav class="nav" data-glean-id="nav">
+  <div class="nav-in">
+    <a href="#context">Context</a><a href="#usecase">1 · Use case</a><a href="#sizing">2 · Sizing</a><a href="#extra">3 · Account-specific</a><a href="#exit">Exit</a>
+    <span class="sp"></span>
+    <span class="prog" data-skip-annotation=""><span class="bar"><i id="barFill"></i></span><span id="progTxt">0 / 38 answered</span></span>
+    <button type="button" class="btn" id="srcBtn">Sources</button>
+    <button type="button" class="btn primary" id="copyBtn">Copy notes</button>
+  </div>
+  <div id="sources" data-glean-id="sources"><p class="eyebrow">Built from</p><ul><li><a href="https://mail.google.com/mail/u/#inbox/1a0ec162cde562e9" target="_blank" rel="noopener">MongoDB &amp; XM | Data Science Team - Vector Search enablement (email thread, latest message 30 Nov 2026)</a><span>XM's scope for the NLP and image workshop, their current workflow, retrieval questions and the DocumentDB 2,000-dimension limit.</span></li><li><a href="https://app.glean.com/library/8036a19be1ab4d809d1eefcd3c73ebe1" target="_blank" rel="noopener">MongoDB &amp; XM | Vector Search Use Case Assessment (call notes, 10 Nov 2026)</a><span>Compliance RAG description, OpenAI and Lambda batch runtime, embedding clustering, pricing discussion.</span></li><li><a href="https://docs.google.com/presentation/d/1PsGq2R9O0MziuIIt7AXzY9A5wbclI64Bntxnd_IOMaw" target="_blank" rel="noopener">xm | Account Plan - Davide</a><span>Data Science M50 Atlas cluster, about 100 DocumentDB clusters, Loyalty POC precedent, tech stack (Postgres, Oracle).</span></li><li><a href="https://docs.google.com/presentation/d/1i_OW1E1TtvD49NIrLF3CWlrfG7wcGu_-" target="_blank" rel="noopener">NLP_Vector_Search_Workshop_XM (Alejandro Frutos)</a><span>Synthetic dataset summary (27 conversations, 8 guidelines, 11 queries) and the Atlas vs DocumentDB limits.</span></li></ul></div>
+  <div id="copyOut" data-skip-annotation=""><textarea readonly=""></textarea></div>
+</nav>
+
+<main>
+<header data-glean-id="hero" style="margin-top:12px">
+  <p class="eyebrow">Discovery map · XM (Trading Point) · Data Science NLP team</p>
+  <h1>Qualify the compliance RAG workload, then size it in two lanes</h1>
+  <p class="lede">The diagram follows the order of the call. First, qualify the use case, which sets the motion: Replace if it's live on DocumentDB, Select if it's pre-launch. Next, size the DocumentDB plus Search workload separately from the relational data. Then close with questions specific to XM. Click a circle to mark a question answered and capture notes inline.</p>
+  <div class="meta"><span><b>Workshop</b> Thu 10 Dec 2026 · 15:00 CET</span><span><b>NLP contact</b> Antonis Poullis</span><span><b>Lead Data Engineer</b> Mike Vathis</span><span><b>MongoDB</b> Davide Sborgi · Alejandro Frutos</span></div>
+</header>
+
+<section id="context" data-glean-id="sec-context">
+  <div class="sec-head"><div><p class="eyebrow">00 · Starting point</p><h2>What XM has already told us</h2></div><p>From their 30 Nov email and the 10 Nov call. Open questions are on the right.</p></div>
+  <div class="known">
+    <ul class="klist"><li data-glean-id="known-0"><span class="k-title">Compliance RAG</span><span class="k-text">A knowledge base of policies and guidelines is used to check conversations, emails and complaints for violations.</span><span class="k-src">Call 10 Nov</span></li><li data-glean-id="known-1"><span class="k-title">DocumentDB vector store</span><span class="k-text">IVFFlat index, capped at 2,000 dimensions. Metadata: brand, client ID, timestamp.</span><span class="k-src">Email 30 Nov</span></li><li data-glean-id="known-2"><span class="k-title">Pipeline</span><span class="k-text">SQL sources, then chunking and embedding on the client or agent side, then the vector DB, then evidence for the final report.</span><span class="k-src">Email 30 Nov</span></li><li data-glean-id="known-3"><span class="k-title">Runtime</span><span class="k-text">OpenAI embeddings and a reasoning model, run in batches on AWS Lambda. Moving toward AWS Bedrock.</span><span class="k-src">Call 10 Nov</span></li><li data-glean-id="known-4"><span class="k-title">Retrieval priorities</span><span class="k-text">Multilingual (6 languages), negation, context across chunks, brand and date filters, hybrid search for product names.</span><span class="k-src">Email 30 Nov</span></li><li data-glean-id="known-5"><span class="k-title">Already on Atlas</span><span class="k-text">The Data Science team already uses Atlas Vector Search.</span><span class="k-src">Email 5 Nov</span></li></ul>
+    <div class="gaps" data-glean-id="known-gaps"><h4>Still unknown</h4><ul><li>Production status and go-live date</li><li>Who mandated it</li><li>Volumes: documents, index size, QPS</li><li>Whether the SQL data is shared with other apps</li><li>Security requirements</li></ul></div>
+  </div>
+
+  <div style="margin-top:34px" data-glean-id="flow">
+    <p class="eyebrow">Their current flow, with the questions to ask at each step</p>
+    <div class="flow"><div class="fnode " data-glean-id="flow-0"><span class="fstep">01</span><h4>SQL databases</h4><p>Conversations, emails, complaints, guidelines</p><div class="pins"><a class="pin" href="#q-R1" data-jump="R1">R1</a><a class="pin" href="#q-R2" data-jump="R2">R2</a><a class="pin" href="#q-R3" data-jump="R3">R3</a></div></div><div class="farrow" aria-hidden="true"></div><div class="fnode " data-glean-id="flow-1"><span class="fstep">02</span><h4>Chunk + embed</h4><p>Client or agent side · OpenAI · AWS Lambda batch</p><div class="pins"><a class="pin" href="#q-S4" data-jump="S4">S4</a><a class="pin" href="#q-S6" data-jump="S6">S6</a><a class="pin" href="#q-C6" data-jump="C6">C6</a></div></div><div class="farrow" aria-hidden="true"></div><div class="fnode focus" data-glean-id="flow-2"><span class="fstep">03</span><h4>Amazon DocumentDB</h4><p>Vectors + brand · client ID · timestamp · IVFFlat ≤2,000 dims</p><div class="pins"><a class="pin" href="#q-S1" data-jump="S1">S1</a><a class="pin" href="#q-S2" data-jump="S2">S2</a><a class="pin" href="#q-S3" data-jump="S3">S3</a><a class="pin" href="#q-P1" data-jump="P1">P1</a></div></div><div class="farrow" aria-hidden="true"></div><div class="fnode " data-glean-id="flow-3"><span class="fstep">04</span><h4>Retrieve + reason</h4><p>Filters, then the OpenAI reasoning model (Bedrock in future)</p><div class="pins"><a class="pin" href="#q-S8" data-jump="S8">S8</a><a class="pin" href="#q-S9" data-jump="S9">S9</a><a class="pin" href="#q-C5" data-jump="C5">C5</a></div></div><div class="farrow" aria-hidden="true"></div><div class="fnode " data-glean-id="flow-4"><span class="fstep">05</span><h4>Evidence + report</h4><p>Possible violations flagged for compliance</p><div class="pins"><a class="pin" href="#q-U1" data-jump="U1">U1</a><a class="pin" href="#q-U2" data-jump="U2">U2</a></div></div></div>
+    <div class="flow-target"><span class="tag-mdb">Atlas target</span><span>One document per chunk: text, metadata, embeddings, vector index and full-text index together. Step 03 is replaced. Step 01 is replaced only if the relational gate (R2) allows it.</span></div>
+  </div>
+</section>
+
+<section id="usecase" data-glean-id="sec-usecase">
+  <div class="sec-head"><div><p class="eyebrow">01 · Use case</p><h2>Qualify the workload and set the motion</h2></div><p>U3 is the fork. Its answer decides whether we size from DocumentDB's live metrics or from projected volumes.</p></div>
+  <div class="tree">
+    <div class="stack"><div class="q " id="q-U1" data-glean-id="q-u1" data-qid="U1">
+  <button type="button" class="tick" aria-label="Mark U1 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">U1</span><p class="qtext">Is this an internal or a customer-facing use case?</p></div>
+    <p class="hint">Context points to internal compliance monitoring: conversations, emails and complaints are checked against policies. Ask whether outputs ever reach clients or regulators.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-U2" data-glean-id="q-u2" data-qid="U2">
+  <button type="button" class="tick" aria-label="Mark U2 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">U2</span><p class="qtext">Is it a chatbot, and is it used internally or by end users?</p></div>
+    <p class="hint">Today it's a batch pipeline on AWS Lambda, not a chatbot. Ask whether a chat or agent interface, such as a compliance-analyst assistant, is planned, because that changes the latency and QPS profile.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-U3" data-glean-id="q-u3" data-qid="U3">
+  <button type="button" class="tick" aria-label="Mark U3 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">U3</span><p class="qtext">Is the workload already in production for end users, or is the full production launch planned for the coming months?</p></div>
+    <p class="hint">This answer chooses the branch below and the motion: Replace or Select.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div></div>
+    <div class="fork top"><i></i><i></i></div>
+    <div class="branches">
+      <div class="branch" data-glean-id="branch-prod">
+        <div class="bhead b-prod"><p class="eyebrow">If already in production</p><h3>Live on DocumentDB: find the pain</h3></div>
+        <div class="q " id="q-P1" data-glean-id="q-p1" data-qid="P1">
+  <button type="button" class="tick" aria-label="Mark P1 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">P1</span><p class="qtext">What pain are you facing with DocumentDB?</p></div>
+    <p class="hint">Already raised: retrieval quality and the 2,000-dimension cap on IVFFlat. Also probe for no native hybrid or full-text search, no reranking, filter behaviour and recall.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-P2" data-glean-id="q-p2" data-qid="P2">
+  <button type="button" class="tick" aria-label="Mark P2 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">P2</span><p class="qtext">How does this affect the performance of the chatbot or use case?</p></div>
+    <p class="hint">Look for missed violations, false positives that analysts must review, batch run time and cost. Get a number: false positives per report or analyst hours per week.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-P3" data-glean-id="q-p3" data-qid="P3">
+  <button type="button" class="tick" aria-label="Mark P3 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">P3</span><p class="qtext">What happens if nothing changes? Is there a deadline, an audit or a renewal driving this?</p></div>
+    <p class="hint">Builds urgency for a Replace motion.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+        <div class="motion"><b>Motion: Replace.</b> Size from today's DocumentDB metrics and build a business case on pain removed.</div>
+      </div>
+      <div class="branch" data-glean-id="branch-launch">
+        <div class="bhead b-launch"><p class="eyebrow">If launch is still to come</p><h3>Pre-launch: find the deadline and the owner</h3></div>
+        <div class="q " id="q-L1" data-glean-id="q-l1" data-qid="L1">
+  <button type="button" class="tick" aria-label="Mark L1 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">L1</span><p class="qtext">What are the timelines for full production?</p></div>
+    <p class="hint">Ask for dates: pilot, UAT and go-live. Also ask when the vector-store decision has to be made.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-L2" data-glean-id="q-l2" data-qid="L2">
+  <button type="button" class="tick" aria-label="Mark L2 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">L2</span><p class="qtext">Who mandated this new feature launch?</p></div>
+    <p class="hint">Compliance, Legal, the Head of Data Science or the Executive Committee? Find the business owner and the budget holder.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-L3" data-glean-id="q-l3" data-qid="L3">
+  <button type="button" class="tick" aria-label="Mark L3 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">L3</span><p class="qtext">Can you confirm you're currently testing this only on DocumentDB and evaluating Atlas?</p></div>
+    <p class="hint">This scopes the POC. Also ask whether any other vector store is being evaluated, such as OpenSearch, pgvector or Bedrock Knowledge Bases.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-L4" data-glean-id="q-l4" data-qid="L4">
+  <button type="button" class="tick" aria-label="Mark L4 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">L4</span><p class="qtext">What evaluation criteria will drive the decision?</p></div>
+    <p class="hint">Link this to their 11 graded test queries: precision@10 and false positives in the top 20.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+        <div class="motion"><b>Motion: Select.</b> Size from projected volumes and scope a POC against DocumentDB.</div>
+      </div>
+    </div>
+    <div class="fork"><i></i><i></i></div>
+    <div class="converge" data-glean-id="converge">Motion set, so go to <b>Sizing ↓</b></div>
+  </div>
+</section>
+
+<section id="sizing" data-glean-id="sec-sizing">
+  <div class="sec-head"><div><p class="eyebrow">02 · Sizing</p><h2>Two lanes, sized separately</h2></div><p>"Required" marks the minimum for a first sizing. The context-driven inputs come from XM's own requirements: dimensions above 2,000, six languages, brand and date filters, and comparing models side by side.</p></div>
+  <div class="lanes">
+    <div class="lane" data-glean-id="lane-docdb">
+      <div class="lane-head"><p class="eyebrow">Lane A</p><h3>DocumentDB + Search workload</h3>
+        <div class="modes"><div class="mode r"><b>Replace</b>Pull live metrics from the DocumentDB cluster.</div><div class="mode s"><b>Select</b>Use projected volumes at launch and after 12 months.</div></div>
+      </div>
+      <p class="sub">Required</p>
+      <div class="stack" id="laneA"></div>
+    </div>
+    <div class="lane" data-glean-id="lane-relational">
+      <div class="lane-head"><p class="eyebrow">Lane B</p><h3>Relational data</h3><p>Position this only if MongoDB could replace the SQL database entirely. Avoid duplicating data.</p></div>
+      <div class="stack" id="laneB"></div>
+    </div>
+  </div>
+  <template id="tplA"><div class="q " id="q-S1" data-glean-id="q-s1" data-qid="S1">
+  <button type="button" class="tick" aria-label="Mark S1 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S1</span><p class="qtext">Number of documents</p><span class="chip chip-core">Required</span></div>
+    <p class="hint">Split by source: conversations, emails, complaints and guideline chunks. Get today's count and the 12-month projection.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S2" data-glean-id="q-s2" data-qid="S2">
+  <button type="button" class="tick" aria-label="Mark S2 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S2</span><p class="qtext">Index size</p><span class="chip chip-core">Required</span></div>
+    <p class="hint">Vector and metadata index size on DocumentDB today, plus total data size.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S3" data-glean-id="q-s3" data-qid="S3">
+  <button type="button" class="tick" aria-label="Mark S3 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S3</span><p class="qtext">Queries per second</p><span class="chip chip-core">Required</span></div>
+    <p class="hint">Average and peak. For batch work: queries per run, run frequency and time window.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S4" data-glean-id="q-s4" data-qid="S4">
+  <button type="button" class="tick" aria-label="Mark S4 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S4</span><p class="qtext">Embedding model(s) and dimensions</p><span class="chip">Context-driven</span></div>
+    <p class="hint">OpenAI today. They want to test above 2,000 dimensions. Dimensions × vector count drives Search Node RAM.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S5" data-glean-id="q-s5" data-qid="S5">
+  <button type="button" class="tick" aria-label="Mark S5 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S5</span><p class="qtext">Embedding fields per document</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Will they keep several models side by side for comparison, or one model in production?</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S6" data-glean-id="q-s6" data-qid="S6">
+  <button type="button" class="tick" aria-label="Mark S6 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S6</span><p class="qtext">Chunking profile</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Chunks per conversation, average chunk size in tokens, overlap, and two-turn chunks versus contextual embedding.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S7" data-glean-id="q-s7" data-qid="S7">
+  <button type="button" class="tick" aria-label="Mark S7 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S7</span><p class="qtext">Ingest, growth and re-embedding</p><span class="chip">Context-driven</span></div>
+    <p class="hint">New conversations per day, retention period, and how often guidelines change. Guidelines have validity windows.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S8" data-glean-id="q-s8" data-qid="S8">
+  <button type="button" class="tick" aria-label="Mark S8 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S8</span><p class="qtext">Filters and cardinality</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Brand, date or validity window, client ID, language and channel. Which filters are mandatory on every query?</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S9" data-glean-id="q-s9" data-qid="S9">
+  <button type="button" class="tick" aria-label="Mark S9 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S9</span><p class="qtext">Full-text and hybrid needs</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Six languages, product names and translations, synonyms. This sizes the Atlas Search index alongside the vector index.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S10" data-glean-id="q-s10" data-qid="S10">
+  <button type="button" class="tick" aria-label="Mark S10 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S10</span><p class="qtext">Recall, latency and quantization tolerance</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Target recall and p95 latency. Is int8 or binary quantization with rescoring acceptable?</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-S11" data-glean-id="q-s11" data-qid="S11">
+  <button type="button" class="tick" aria-label="Mark S11 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">S11</span><p class="qtext">Environments, region and current cost</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Dev, pre-prod and prod. AWS region. Current DocumentDB instance class and monthly spend, for TCO.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div></template>
+  <template id="tplB"><div class="q " id="q-R1" data-glean-id="q-r1" data-qid="R1">
+  <button type="button" class="tick" aria-label="Mark R1 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">R1</span><p class="qtext">What is the data size of the relational database?</p><span class="chip chip-core">Required</span></div>
+    <p class="hint">Total size, plus the subset that feeds the NLP pipeline.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-R2" data-glean-id="q-r2" data-qid="R2">
+  <button type="button" class="tick" aria-label="Mark R2 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">R2</span><p class="qtext">Are these data used by other use cases?</p><span class="chip chip-gate">Decision gate</span></div>
+    <p class="hint">If yes, don't position replacing SQL, to avoid data duplication. Position it only if MongoDB could replace the SQL database entirely.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-R3" data-glean-id="q-r3" data-qid="R3">
+  <button type="button" class="tick" aria-label="Mark R3 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">R3</span><p class="qtext">Which engine, and who owns it?</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Postgres, Oracle or other? Is it owned by the DBA team or by the NLP or app team?</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-R4" data-glean-id="q-r4" data-qid="R4">
+  <button type="button" class="tick" aria-label="Mark R4 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">R4</span><p class="qtext">How is data moved to the vector store today?</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Batch ETL, CDC or a Lambda pull? How often, and how fresh does it need to be?</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-R5" data-glean-id="q-r5" data-qid="R5">
+  <button type="button" class="tick" aria-label="Mark R5 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">R5</span><p class="qtext">Schema shape and transactions</p><span class="chip">Context-driven</span></div>
+    <p class="hint">Number of tables, joins needed to build a conversation, and multi-row transactional writes.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div></template>
+</section>
+
+<section id="extra" data-glean-id="sec-extra">
+  <div class="sec-head"><div><p class="eyebrow">03 · Account-specific</p><h2>Questions from what we know about XM</h2></div><p>Each group starts from a fact we already have from the email thread, the call or the account plan.</p></div>
+  <div class="ctx-grid"><div class="ctx" data-glean-id="ctx-0">
+  <div class="ctx-head"><h4>Existing Atlas footprint</h4><p class="why">The Data Science team already runs Atlas Vector Search</p></div>
+  <div class="q " id="q-C1" data-glean-id="q-c1" data-qid="C1">
+  <button type="button" class="tick" aria-label="Mark C1 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C1</span><p class="qtext">Why does the compliance NLP workload run on DocumentDB and not on the Data Science Atlas cluster?</p></div>
+    <p class="hint">They said they already use MongoDB Vector Search. The account plan lists a 5 TB M50 Data Science cluster.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-C2" data-glean-id="q-c2" data-qid="C2">
+  <button type="button" class="tick" aria-label="Mark C2 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C2</span><p class="qtext">Could it share that cluster, with dedicated Search Nodes for isolation, or does compliance need a separate project or cluster?</p></div>
+    
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+</div><div class="ctx" data-glean-id="ctx-1">
+  <div class="ctx-head"><h4>Security and data handling</h4><p class="why">They can't share compliance data, even anonymised</p></div>
+  <div class="q " id="q-C3" data-glean-id="q-c3" data-qid="C3">
+  <button type="button" class="tick" aria-label="Mark C3 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C3</span><p class="qtext">What security controls are required?</p></div>
+    <p class="hint">PrivateLink, customer-managed KMS, Queryable Encryption or CSFLE for client PII, audit logs, RBAC and data residency.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-C4" data-glean-id="q-c4" data-qid="C4">
+  <button type="button" class="tick" aria-label="Mark C4 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C4</span><p class="qtext">Who in InfoSec, Compliance or the DPO has to approve a new data platform, and how long does that take?</p></div>
+    
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+</div><div class="ctx" data-glean-id="ctx-2">
+  <div class="ctx-head"><h4>AI stack direction</h4><p class="why">OpenAI today, moving toward AWS Bedrock</p></div>
+  <div class="q " id="q-C5" data-glean-id="q-c5" data-qid="C5">
+  <button type="button" class="tick" aria-label="Mark C5 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C5</span><p class="qtext">Which LLM and embedding models will you standardise on with Bedrock?</p></div>
+    <p class="hint">Ask whether they're open to Voyage AI: Automated Embedding, shared-space voyage-4 models and native reranking.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-C6" data-glean-id="q-c6" data-qid="C6">
+  <button type="button" class="tick" aria-label="Mark C6 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C6</span><p class="qtext">Should embedding stay in Lambda, or would you let Atlas manage it?</p></div>
+    <p class="hint">Removes the re-embedding pipeline when guidelines change.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-C7" data-glean-id="q-c7" data-qid="C7">
+  <button type="button" class="tick" aria-label="Mark C7 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C7</span><p class="qtext">How do embedding clustering and visualisation (t-SNE, UMAP) fit in? What do you export to external ML tools, and how much?</p></div>
+    
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+</div><div class="ctx" data-glean-id="ctx-3">
+  <div class="ctx-head"><h4>Success criteria and evaluation</h4><p class="why">Their synthetic set has 11 graded queries and hard negatives</p></div>
+  <div class="q " id="q-C8" data-glean-id="q-c8" data-qid="C8">
+  <button type="button" class="tick" aria-label="Mark C8 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C8</span><p class="qtext">Can we reuse the 11 graded queries as the POC exam, and which threshold counts as success?</p></div>
+    <p class="hint">Measures: precision@10, false positives in the top 20, results on negation, cross-chunk and wrong-scope cases, and 'no result' accuracy.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-C9" data-glean-id="q-c9" data-qid="C9">
+  <button type="button" class="tick" aria-label="Mark C9 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C9</span><p class="qtext">Will you give us real or representative volumes for performance testing, even if the content stays synthetic?</p></div>
+    
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+</div><div class="ctx" data-glean-id="ctx-4">
+  <div class="ctx-head"><h4>Second use case: images</h4><p class="why">Giorgos Vlachos leads the image team</p></div>
+  <div class="q " id="q-C10" data-glean-id="q-c10" data-qid="C10">
+  <button type="button" class="tick" aria-label="Mark C10 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C10</span><p class="qtext">Is the image-similarity workload part of the same platform decision?</p></div>
+    <p class="hint">If yes, size it alongside: image count, model dimensions, whether to store image bytes or references, and Voyage multimodal.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+</div><div class="ctx" data-glean-id="ctx-5">
+  <div class="ctx-head"><h4>Commercial and decision process</h4><p class="why">Precedent: a DocumentDB-to-Atlas POC for the Loyalty workload</p></div>
+  <div class="q " id="q-C11" data-glean-id="q-c11" data-qid="C11">
+  <button type="button" class="tick" aria-label="Mark C11 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C11</span><p class="qtext">Who signs off, what's the budget, and should procurement go through AWS Marketplace?</p></div>
+    
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+<div class="q " id="q-C12" data-glean-id="q-c12" data-qid="C12">
+  <button type="button" class="tick" aria-label="Mark C12 as answered" data-skip-annotation=""></button>
+  <div class="qbody">
+    <div class="qhead"><span class="qid">C12</span><p class="qtext">Does this sit in a wider plan to consolidate DocumentDB (about 100 clusters) onto Atlas?</p></div>
+    <p class="hint">Link to the Loyalty migration and the ~100-cluster DocumentDB footprint.</p>
+    <textarea class="ans" rows="1" placeholder="Capture answer…" data-skip-annotation=""></textarea>
+  </div>
+</div>
+</div></div>
+</section>
+
+<section id="exit" data-glean-id="sec-exit">
+  <div class="sec-head"><div><p class="eyebrow">Exit criteria</p><h2>Ready to scope a POC when we have…</h2></div></div>
+  <div class="exit">
+    <div data-glean-id="exit-1"><span class="n">01</span><p>Motion confirmed (Replace or Select), with a timeline and a named owner.</p></div>
+    <div data-glean-id="exit-2"><span class="n">02</span><p>Lane A inputs: documents, index size, QPS, dimensions and filters.</p></div>
+    <div data-glean-id="exit-3"><span class="n">03</span><p>Relational gate decided: replace SQL, or keep it as the source.</p></div>
+    <div data-glean-id="exit-4"><span class="n">04</span><p>Success metrics agreed against the 11 graded queries.</p></div>
+    <div data-glean-id="exit-5"><span class="n">05</span><p>Security and InfoSec requirements, and who approves them.</p></div>
+    <div data-glean-id="exit-6"><span class="n">06</span><p>Image use case confirmed as in or out of scope.</p></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  // Lane assembly: put required items first, gate outcome after R2
+  var A=document.getElementById('laneA'),B=document.getElementById('laneB');
+  var ta=document.getElementById('tplA').content, tb=document.getElementById('tplB').content;
+  var aItems=[].slice.call(ta.children), bItems=[].slice.call(tb.children);
+  var ctxLabel=document.createElement('p');ctxLabel.className='sub';ctxLabel.textContent='Also check (XM context)';
+  aItems.forEach(function(n,i){ if(i===3)A.appendChild(ctxLabel); A.appendChild(n); });
+  bItems.forEach(function(n,i){
+    B.appendChild(n);
+    if(n.dataset.qid==='R2'){
+      var g=document.createElement('div');g.className='gate-out';g.dataset.gleanId='gate-r2';
+      g.innerHTML='<div class="go yes"><b>Yes, shared with other apps</b>Keep SQL as the source of truth. Size Lane A only and sync the fields the NLP pipeline needs.</div><div class="go no"><b>No, NLP-only</b>Position full replacement: model conversations as documents with embedded chunks and vectors, and add the data to sizing.</div>';
+      B.appendChild(g);
+      var s=document.createElement('p');s.className='sub';s.textContent='Also capture';B.appendChild(s);
+    }
+  });
+
+  var total=38;
+  function refresh(){
+    var done=document.querySelectorAll('.q.done').length;
+    document.getElementById('progTxt').textContent=done+' / '+total+' answered';
+    document.getElementById('barFill').style.width=(done/total*100)+'%';
+    document.querySelectorAll('.pin').forEach(function(p){
+      var q=document.getElementById('q-'+p.dataset.jump); p.classList.toggle('done',!!(q&&q.classList.contains('done')));
+    });
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('.tick'); if(t){ t.closest('.q').classList.toggle('done'); refresh(); }
+  });
+  document.addEventListener('input',function(e){
+    if(e.target.classList.contains('ans')){
+      var a=e.target; a.style.height='auto'; a.style.height=a.scrollHeight+'px';
+      var q=a.closest('.q'); if(a.value.trim()&&!q.classList.contains('done')){q.classList.add('done');refresh();}
+    }
+  });
+
+  document.getElementById('srcBtn').addEventListener('click',function(){
+    var s=document.getElementById('sources'); s.style.display=s.style.display==='block'?'none':'block';
+  });
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    var lines=['XM NLP Use Case: Discovery notes',''];
+    var groups=[['1 · Use case','#usecase'],['2 · Sizing: Lane A (DocumentDB + Search)','#laneA'],['2 · Sizing: Lane B (Relational)','#laneB'],['3 · Account-specific','#extra']];
+    groups.forEach(function(g){
+      lines.push('## '+g[0]);
+      document.querySelectorAll(g[1]+' .q').forEach(function(q){
+        var a=q.querySelector('.ans').value.trim();
+        lines.push('- ['+(q.classList.contains('done')?'x':' ')+'] '+q.dataset.qid+' '+q.querySelector('.qtext').textContent+(a?'\n    → '+a:''));
+      });
+      lines.push('');
+    });
+    var txt=lines.join('\n'), box=document.getElementById('copyOut'), btn=this;
+    box.querySelector('textarea').value=txt;
+    function shown(){box.style.display='block';box.querySelector('textarea').select();btn.textContent='Select + copy below';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){btn.textContent='Copied ✓';setTimeout(function(){btn.textContent='Copy notes'},1800);},shown);
+    } else shown();
+  });
+
+  // nav highlight
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+en.target.id)})}})},{rootMargin:'-30% 0px -60% 0px'});
+  ['context','usecase','sizing','extra','exit'].forEach(function(id){io.observe(document.getElementById(id))});
+  refresh();
+})();
+</script>
+<script>
+  if(window.GleanBridge){
+  window.GleanBridge.postMessage({actionId:'export-pdf',type:'glean-add-menu',metadata:{label:'Export as PDF',icon:'export'}});
+  window.GleanBridge.onMessage('action',function(d){if(d.actionId==='export-pdf')window.print();});
+  }
+</script>
+
+
+</body></html>
